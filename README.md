@@ -52,3 +52,7 @@ Operations run in order; later ones overwrite earlier ones. `air` clears blocks.
 Block names must be recognized by the server (as in `/give`), with or without the `minecraft:` prefix.
 Additional aliases can be configured in `config.yml` → `aliases`. An unknown block or invalid value
 stops the build before any world changes are made; an unsupported `meta` key produces a warning.
+
+## License
+
+This project is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). Please note that this is a custom license. See the [LICENSE](LICENSE.md) file for details.
