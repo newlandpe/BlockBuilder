@@ -55,6 +55,16 @@ final class BlockResolver{
 	}
 
 	private function byName(string $name) : ?Block{
+		// Wall banners have a distinct block type and aren't registered by name in the parser.
+		if(preg_match('/^(\w+)_wall_banner$/', $name, $m) === 1){
+			foreach(DyeColor::cases() as $color){
+				if(strtolower($color->name) === $m[1]){
+					return VanillaBlocks::WALL_BANNER()->setColor($color);
+				}
+			}
+			return null;
+		}
+
 		$block = StringToItemParser::getInstance()->parse($name)?->getBlock();
 		if($block !== null && $block->getTypeId() !== VanillaBlocks::AIR()->getTypeId()){
 			return $block;
@@ -63,14 +73,6 @@ final class BlockResolver{
 			$plant = $this->byName(substr($name, 7));
 			$pot = VanillaBlocks::FLOWER_POT();
 			return $plant !== null && $pot->canAddPlant($plant) ? $pot->setPlant($plant) : null;
-		}
-		//Wall banners share the banner parser names; facing metadata places them on walls.
-		if(preg_match('/^(\w+)_wall_banner$/', $name, $m) === 1){
-			foreach(DyeColor::cases() as $color){
-				if(strtolower($color->name) === $m[1]){
-					return VanillaBlocks::WALL_BANNER()->setColor($color);
-				}
-			}
 		}
 		return null;
 	}
