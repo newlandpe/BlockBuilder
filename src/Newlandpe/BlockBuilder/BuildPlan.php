@@ -6,7 +6,7 @@ namespace Newlandpe\BlockBuilder;
 
 use pocketmine\block\Block;
 
-/** Перевірений за контрактом план будівництва (див. README.md). */
+/** Build plan validated against the contract (see README.md). */
 final class BuildPlan{
 	private const LIMIT = 30_000_000;
 
@@ -84,7 +84,7 @@ final class BuildPlan{
 			$from = $entry["from"] = array_map(min(...), $a, $c);
 			$to = $entry["to"] = array_map(max(...), $a, $c);
 			$this->grow($from, $to);
-			//оцінка зверху; дробові значення не дають переповнити int
+			//Upper-bound estimate; floating-point values avoid integer overflow.
 			$volume = (float) ($to[0] - $from[0] + 1) * ($to[1] - $from[1] + 1) * ($to[2] - $from[2] + 1);
 			$this->volume += (int) min($volume, self::LIMIT);
 
@@ -98,7 +98,7 @@ final class BuildPlan{
 				if(!is_string($op["stairs"] ?? null)){
 					throw new PlanException("$path.stairs: потрібна назва блока сходів");
 				}
-				//ліва/ближня та права/дальня сторони схилу дивляться всередину даху
+				//The left/near and right/far slope sides face inward toward the roof.
 				$sides = $entry["axis"] === "z" ? ["east", "west"] : ["south", "north"];
 				$entry["stairs"] = array_map(fn(string $f) => $resolver->resolve($op["stairs"], ["facing" => $f], "$path.stairs"), $sides);
 			}
@@ -124,7 +124,7 @@ final class BuildPlan{
 	public function getVolume() : int{ return $this->volume; }
 
 	/**
-	 * Відносні позиції з блоками в порядку операцій.
+	 * Relative block positions in operation order.
 	 * @return \Generator<int, array{int, int, int, Block}>
 	 */
 	public function blocks() : \Generator{
@@ -151,7 +151,7 @@ final class BuildPlan{
 				}
 				continue;
 			}
-			//gable і roof: "u" йде впоперек гребеня, "v" - уздовж нього
+			//For gable and roof, "u" runs across the ridge and "v" runs along it.
 			$alongZ = $op["axis"] === "z";
 			[$u0, $u1, $v0, $v1] = $alongZ ? [$x0, $x1, $z0, $z1] : [$z0, $z1, $x0, $x1];
 			$pos = fn(int $u, int $y, int $v) : array => $alongZ ? [$u, $y, $v] : [$v, $y, $u];

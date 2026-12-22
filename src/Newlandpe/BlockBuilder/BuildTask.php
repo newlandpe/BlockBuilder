@@ -6,7 +6,7 @@ namespace Newlandpe\BlockBuilder;
 
 use pocketmine\scheduler\Task;
 
-/** Виконує генератор порціями, щоб сервер не зависав. */
+/** Runs a generator in batches to keep the server responsive. */
 final class BuildTask extends Task{
 	public function __construct(
 		private \Generator $steps,

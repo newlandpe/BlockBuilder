@@ -151,7 +151,7 @@ final class Main extends PluginBase{
 		$this->ensureLoaded($world, $x, $z);
 		$old = $world->getBlockAt($x, $y, $z, false, false);
 		$hasTile = $world->getTileAt($x, $y, $z) !== null;
-		//порожнє на порожнє не чіпаємо, блоки з tile-даними записуємо завжди
+		// Skip empty-to-empty writes; always write blocks with tile data.
 		if(!$hasTile && $old->getStateId() === $block->getStateId() && !($block instanceof \pocketmine\block\BaseSign)){
 			return;
 		}
@@ -195,7 +195,7 @@ final class Main extends PluginBase{
 	}
 
 	/**
-	 * Генерує та утримує потрібні чанки, а потім запускає кроки по тіках.
+	 * Generates and holds the required chunks, then runs the steps across ticks.
 	 * @param list<int[]>              $chunks
 	 * @param \Closure() : \Generator $steps
 	 */

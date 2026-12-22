@@ -20,7 +20,7 @@ use pocketmine\item\StringToItemParser;
 use pocketmine\math\Axis;
 use pocketmine\math\Facing;
 
-/** Перетворює назву блока та meta з JSON на блок PocketMine-MP. */
+/** Converts a block name and JSON metadata into a PocketMine-MP block. */
 final class BlockResolver{
 	private const FACINGS = [
 		"north" => Facing::NORTH, "south" => Facing::SOUTH, "east" => Facing::EAST,
@@ -57,7 +57,7 @@ final class BlockResolver{
 		if($name === "air"){
 			return VanillaBlocks::AIR();
 		}
-		//предмет таблички дає лише стоячу табличку, тому настінну беремо напряму
+		//Sign items only create standing signs, so resolve wall signs directly.
 		if(str_ends_with($name, "_wall_sign")){
 			$method = strtoupper($name);
 			return is_callable([VanillaBlocks::class, $method]) && preg_match('/^\w+$/', $name) === 1 ? VanillaBlocks::$method() : null;
@@ -71,7 +71,7 @@ final class BlockResolver{
 			$pot = VanillaBlocks::FLOWER_POT();
 			return $plant !== null && $pot->canAddPlant($plant) ? $pot->setPlant($plant) : null;
 		}
-		//кольорові блоки, які в PocketMine мають інші назви, ніж у Java
+		//Colored blocks whose PocketMine names differ from their Java names.
 		if(preg_match('/^(\w+?)_(wall_banner|terracotta)$/', $name, $m) === 1){
 			foreach(DyeColor::cases() as $color){
 				if(strtolower($color->name) === $m[1]){
