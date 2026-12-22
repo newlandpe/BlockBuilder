@@ -40,6 +40,7 @@ validation:
   boolean_value: "%path%: expected true or false"
   allowed_values: "%path%: allowed values are %values%"
   sign_text: "%path%: expected an array of up to 4 strings"
+  invalid_value: "%path%: %reason%"
 warnings:
   alias_replaced: "%name% was replaced with %alias%"
   unsupported_meta: '%block%: property "%key%" is not supported'

@@ -40,6 +40,7 @@ validation:
   boolean_value: "%path%: очікується true або false"
   allowed_values: "%path%: дозволені значення: %values%"
   sign_text: "%path%: очікується масив до 4 рядків"
+  invalid_value: "%path%: %reason%"
 warnings:
   alias_replaced: "%name% замінено на %alias%"
   unsupported_meta: '%block%: властивість "%key%" не підтримується'
