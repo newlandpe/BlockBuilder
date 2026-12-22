@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Newlandpe\BlockBuilder;
 
 use pocketmine\block\Block;
+use pocketmine\block\GlassPane;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -152,6 +153,12 @@ final class Main extends PluginBase{
 			foreach($plan->blocks() as [$x, $y, $z, $block]){
 				$this->place($world, $x + $origin[0], $y + $origin[1], $z + $origin[2], $block);
 				yield;
+			}
+			foreach($plan->blocks() as [$x, $y, $z, $block]){
+				if($block instanceof GlassPane){
+					$world->getBlockAt($x + $origin[0], $y + $origin[1], $z + $origin[2])->onNearbyBlockChange();
+					yield;
+				}
 			}
 		});
 	}
