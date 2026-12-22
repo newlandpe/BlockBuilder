@@ -24,10 +24,10 @@ final class BuildPlan{
 		try{
 			$data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
 		}catch(\JsonException $e){
-			throw new PlanException("Некоректний JSON: {$e->getMessage()}");
+			throw new PlanException("validation.invalid_json", ["reason" => $e->getMessage()]);
 		}
 		if(!is_array($data) || !isset($data["ops"]) || !is_array($data["ops"]) || !array_is_list($data["ops"]) || $data["ops"] === []){
-			throw new PlanException("Потрібен об'єкт із непорожнім масивом \"ops\"");
+			throw new PlanException("validation.root_invalid");
 		}
 		$plan = new self();
 		if(isset($data["origin"])){
@@ -36,7 +36,7 @@ final class BuildPlan{
 		foreach($data["ops"] as $i => $op){
 			$plan->add($op, $resolver, "ops[$i]");
 			if($plan->volume > $maxBlocks){
-				throw new PlanException("ops[$i]: споруда перевищує ліміт у $maxBlocks блоків");
+				throw new PlanException("validation.block_limit", ["path" => "ops[$i]", "max" => $maxBlocks]);
 			}
 		}
 		return $plan;
@@ -45,11 +45,11 @@ final class BuildPlan{
 	/** @return int[] */
 	private static function point(mixed $value, string $path) : array{
 		if(!is_array($value) || !array_is_list($value) || count($value) !== 3){
-			throw new PlanException("$path: очікується [x, y, z]");
+			throw new PlanException("validation.point_shape", ["path" => $path]);
 		}
 		foreach($value as $n){
 			if(!is_int($n) || abs($n) > self::LIMIT){
-				throw new PlanException("$path: координати мають бути цілими числами в межах світу");
+				throw new PlanException("validation.coordinates_range", ["path" => $path]);
 			}
 		}
 		return $value;
@@ -57,21 +57,21 @@ final class BuildPlan{
 
 	private function add(mixed $op, BlockResolver $resolver, string $path) : void{
 		if(!is_array($op) || !is_string($op["op"] ?? null) || !is_string($op["b"] ?? null)){
-			throw new PlanException("$path: потрібні рядки \"op\" та \"b\"");
+			throw new PlanException("validation.operation_fields", ["path" => $path]);
 		}
 		$type = $op["op"];
 		if(!in_array($type, ["box", "walls", "set", "gable", "roof"], true)){
-			throw new PlanException("$path.op: невідома операція \"$type\"");
+			throw new PlanException("validation.unknown_operation", ["path" => $path, "operation" => $type]);
 		}
 		$meta = $op["meta"] ?? [];
 		if(!is_array($meta)){
-			throw new PlanException("$path.meta: очікується об'єкт");
+			throw new PlanException("validation.meta_object", ["path" => $path]);
 		}
 		$entry = ["op" => $type, "block" => $resolver->resolve($op["b"], $meta, $path), "stairs" => null, "axis" => "z", "from" => [], "to" => [], "at" => []];
 
 		if($type === "set"){
 			if(!is_array($op["at"] ?? null) || !array_is_list($op["at"])){
-				throw new PlanException("$path.at: очікується масив точок");
+				throw new PlanException("validation.points_array", ["path" => $path]);
 			}
 			foreach($op["at"] as $j => $p){
 				$entry["at"][] = $p = self::point($p, "$path.at[$j]");
@@ -91,12 +91,12 @@ final class BuildPlan{
 			if($type === "gable" || $type === "roof"){
 				$entry["axis"] = $op["axis"] ?? "z";
 				if($entry["axis"] !== "x" && $entry["axis"] !== "z"){
-					throw new PlanException("$path.axis: дозволені значення: x, z");
+					throw new PlanException("validation.axis_values", ["path" => $path]);
 				}
 			}
 			if($type === "roof"){
 				if(!is_string($op["stairs"] ?? null)){
-					throw new PlanException("$path.stairs: потрібна назва блока сходів");
+					throw new PlanException("validation.stairs_block", ["path" => $path]);
 				}
 				//The left/near and right/far slope sides face inward toward the roof.
 				$sides = $entry["axis"] === "z" ? ["east", "west"] : ["south", "north"];

@@ -28,25 +28,25 @@ final class BlockResolver{
 	];
 	private const AXES = ["x" => Axis::X, "y" => Axis::Y, "z" => Axis::Z];
 
-	/** @var array<string, true> */
+	/** @var array<string, array{string, array<string, scalar>}> */
 	private array $warnings = [];
 
 	/** @param array<string, string> $aliases */
 	public function __construct(private array $aliases){}
 
-	/** @return list<string> */
+	/** @return list<array{string, array<string, scalar>}> */
 	public function getWarnings() : array{
-		return array_keys($this->warnings);
+		return array_values($this->warnings);
 	}
 
 	/** @param array<string, mixed> $meta */
 	public function resolve(string $name, array $meta, string $path) : Block{
 		$name = preg_replace('/^minecraft:/', "", strtolower(trim($name))) ?? "";
 		if(isset($this->aliases[$name])){
-			$this->warnings["$name замінено на {$this->aliases[$name]}"] = true;
+			$this->addWarning("warnings.alias_replaced", ["name" => $name, "alias" => $this->aliases[$name]]);
 			$name = $this->aliases[$name];
 		}
-		$block = $this->byName($name) ?? throw new PlanException("$path: невідомий блок \"$name\"");
+		$block = $this->byName($name) ?? throw new PlanException("validation.unknown_block", ["path" => $path, "name" => $name]);
 		foreach($meta as $key => $value){
 			$this->apply($block, (string) $key, $value, "$path.meta.$key");
 		}
@@ -83,9 +83,9 @@ final class BlockResolver{
 	}
 
 	private function apply(Block $block, string $key, mixed $value, string $path) : void{
-		$bool = fn() : bool => is_bool($value) ? $value : throw new PlanException("$path: очікується true або false");
+		$bool = fn() : bool => is_bool($value) ? $value : throw new PlanException("validation.boolean_value", ["path" => $path]);
 		$oneOf = fn(array $map) : mixed => is_string($value) && array_key_exists($value, $map) ?
-			$map[$value] : throw new PlanException("$path: дозволені значення: " . implode(", ", array_keys($map)));
+			$map[$value] : throw new PlanException("validation.allowed_values", ["path" => $path, "values" => implode(", ", array_keys($map))]);
 
 		try{
 			if($key === "facing" && method_exists($block, "setFacing")){
@@ -108,14 +108,19 @@ final class BlockResolver{
 				$block->setNoDecay($bool());
 			}elseif($key === "text" && $block instanceof BaseSign){
 				if(!is_array($value) || count($value) > 4 || array_filter($value, fn($l) => !is_string($l) || str_contains($l, "\n")) !== []){
-					throw new PlanException("$path: очікується масив до 4 рядків");
+					throw new PlanException("validation.sign_text", ["path" => $path]);
 				}
 				$block->setText(new SignText(array_values($value)));
 			}else{
-				$this->warnings["{$block->getName()}: властивість \"$key\" не підтримується"] = true;
+				$this->addWarning("warnings.unsupported_meta", ["block" => $block->getName(), "key" => $key]);
 			}
 		}catch(\InvalidArgumentException $e){
-			throw new PlanException("$path: {$e->getMessage()}");
+			throw new PlanException("validation.invalid_value", ["path" => $path, "reason" => $e->getMessage()]);
 		}
+	}
+
+	/** @param array<string, scalar> $args */
+	private function addWarning(string $key, array $args) : void{
+		$this->warnings[serialize([$key, $args])] = [$key, $args];
 	}
 }

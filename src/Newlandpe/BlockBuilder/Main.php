@@ -13,6 +13,8 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\TaskHandler;
 use pocketmine\world\ChunkLoader;
 use pocketmine\world\World;
+use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use Symfony\Component\Filesystem\Path;
 
 final class Main extends PluginBase{
@@ -21,6 +23,7 @@ final class Main extends PluginBase{
 	private int $jobId = 0;
 	private ?ChunkLoader $loader = null;
 	private ?World $jobWorld = null;
+	private TranslatorInterface $translator;
 	/** @var array<int, true> */
 	private array $chunks = [];
 	/** @var ?array{world: string, blocks: array<int, int|Block>} */
@@ -28,6 +31,12 @@ final class Main extends PluginBase{
 
 	protected function onEnable() : void{
 		$this->saveDefaultConfig();
+		$this->saveResource("languages/en_US.yml");
+		$this->saveResource("languages/uk_UA.yml");
+		$this->translator = PluginTranslator::fromDirectory($this, $this->getDataFolder() . "languages", null, "en_US");
+		$command = $this->getCommand("bb");
+		$command?->setDescription($this->translator->translate("en_US", "commands.description"));
+		$command?->setUsage($this->translator->translate("en_US", "commands.usage"));
 		@mkdir($this->buildsDir(), 0777, true);
 	}
 
@@ -45,10 +54,10 @@ final class Main extends PluginBase{
 			switch($action){
 				case "list":
 					$files = array_map(basename(...), glob($this->buildsDir() . "/*.json") ?: []);
-					$sender->sendMessage($files === [] ? "Покладіть JSON у " . $this->buildsDir() : implode(", ", $files));
+					$sender->sendMessage($files === [] ? $this->tr($sender, "messages.list_empty", ["path" => $this->buildsDir()]) : $this->tr($sender, "messages.list_files", ["files" => implode(", ", $files)]));
 					return true;
 				case "cancel":
-					$sender->sendMessage($this->busy ? "Зупинено. /bb undo поверне змінене" : "Зараз нічого не будується");
+					$sender->sendMessage($this->tr($sender, $this->busy ? "messages.cancel_stopped" : "messages.cancel_idle"));
 					$this->job?->cancel();
 					$this->release();
 					return true;
@@ -67,7 +76,7 @@ final class Main extends PluginBase{
 					return false;
 			}
 		}catch(PlanException $e){
-			$sender->sendMessage("§c" . $e->getMessage());
+			$sender->sendMessage("§c" . $this->tr($sender, $e->getKey(), $e->getArgs()));
 			return true;
 		}
 	}
@@ -76,27 +85,27 @@ final class Main extends PluginBase{
 	private function startBuild(CommandSender $sender, string $action, array $args) : void{
 		$name = array_shift($args);
 		if(preg_match('/^[\w\-.]+$/u', $name) !== 1){
-			throw new PlanException("Вкажіть лише назву файлу з теки builds");
+			throw new PlanException("errors.filename");
 		}
 		if(!str_ends_with($name, ".json")){
 			$name .= ".json";
 		}
 		$file = Path::join($this->buildsDir(), $name);
 		if(!is_file($file)){
-			throw new PlanException("Файл $name не знайдено");
+			throw new PlanException("errors.file_missing", ["file" => $name]);
 		}
 		if(filesize($file) > (int) $this->getConfig()->get("max-file-size", 8388608)){
-			throw new PlanException("Файл завеликий (див. max-file-size)");
+			throw new PlanException("errors.file_too_large");
 		}
 
 		$this->reloadConfig();
 		$resolver = new BlockResolver((array) $this->getConfig()->get("aliases", []));
 		$plan = BuildPlan::fromJson((string) file_get_contents($file), $resolver, (int) $this->getConfig()->get("max-blocks", 2000000));
-		foreach($resolver->getWarnings() as $warning){
-			$sender->sendMessage("§e$warning");
+		foreach($resolver->getWarnings() as [$key, $args]){
+			$sender->sendMessage("§e" . $this->tr($sender, $key, $args));
 		}
 		if($action === "check"){
-			$sender->sendMessage("Файл коректний, позицій: до {$plan->getVolume()}");
+			$sender->sendMessage($this->tr($sender, "messages.file_valid", ["count" => $plan->getVolume()]));
 			return;
 		}
 		$this->assertIdle();
@@ -104,36 +113,36 @@ final class Main extends PluginBase{
 		$world = $sender instanceof Player ? $sender->getWorld() : $this->getServer()->getWorldManager()->getDefaultWorld();
 		if($action === "here"){
 			if(!$sender instanceof Player){
-				throw new PlanException("/bb here доступна лише в грі");
+				throw new PlanException("messages.here_player_only");
 			}
 			$p = $sender->getPosition();
 			$origin = [$p->getFloorX(), $p->getFloorY() - 1, $p->getFloorZ()];
 		}elseif(count($args) >= 3){
 			$origin = [];
 			foreach(array_slice($args, 0, 3) as $value){
-				$origin[] = preg_match('/^-?\d{1,8}$/', $value) === 1 ? (int) $value : throw new PlanException("Координати мають бути цілими числами");
+				$origin[] = preg_match('/^-?\d{1,8}$/', $value) === 1 ? (int) $value : throw new PlanException("errors.coordinates_integer");
 			}
 			if(isset($args[3])){
-				$world = $this->getServer()->getWorldManager()->getWorldByName($args[3]) ?? throw new PlanException("Світ {$args[3]} не завантажений");
+				$world = $this->getServer()->getWorldManager()->getWorldByName($args[3]) ?? throw new PlanException("errors.world_not_loaded", ["world" => $args[3]]);
 			}
 		}else{
 			$origin = $plan->getOrigin();
 		}
 		if($world === null){
-			throw new PlanException("Немає завантаженого світу");
+			throw new PlanException("errors.no_loaded_world");
 		}
 
 		$min = array_map(fn(int $a, int $b) => $a + $b, $plan->getMin(), $origin);
 		$max = array_map(fn(int $a, int $b) => $a + $b, $plan->getMax(), $origin);
 		if($min[1] < $world->getMinY() || $max[1] >= $world->getMaxY()){
-			throw new PlanException("Споруда виходить за висоту світу (y від {$min[1]} до {$max[1]})");
+			throw new PlanException("errors.world_height", ["min" => $min[1], "max" => $max[1]]);
 		}
 		$chunks = [];
 		for($cx = $min[0] >> 4; $cx <= $max[0] >> 4; ++$cx){
 			for($cz = $min[2] >> 4; $cz <= $max[2] >> 4; ++$cz){
 				$chunks[] = [$cx, $cz];
 				if(count($chunks) > 4096){
-					throw new PlanException("Споруда займає понад 4096 чанків");
+					throw new PlanException("errors.too_many_chunks");
 				}
 			}
 		}
@@ -162,9 +171,9 @@ final class Main extends PluginBase{
 	private function startUndo(CommandSender $sender) : void{
 		$this->assertIdle();
 		if($this->undo === null || $this->undo["blocks"] === []){
-			throw new PlanException("Нічого скасовувати");
+			throw new PlanException("errors.nothing_to_undo");
 		}
-		$world = $this->getServer()->getWorldManager()->getWorldByName($this->undo["world"]) ?? throw new PlanException("Світ не завантажений");
+		$world = $this->getServer()->getWorldManager()->getWorldByName($this->undo["world"]) ?? throw new PlanException("errors.world_not_loaded", ["world" => $this->undo["world"]]);
 		$blocks = $this->undo["blocks"];
 		$chunks = [];
 		foreach($blocks as $hash => $_){
@@ -184,13 +193,13 @@ final class Main extends PluginBase{
 
 	private function assertIdle() : void{
 		if($this->busy){
-			throw new PlanException("Уже триває будівництво (/bb cancel)");
+			throw new PlanException("errors.already_building");
 		}
 	}
 
 	private function ensureLoaded(World $world, int $x, int $z) : void{
 		if(!$world->isLoaded() || $world->loadChunk($x >> 4, $z >> 4) === null){
-			throw new PlanException("Не вдалося завантажити чанк");
+			throw new PlanException("errors.chunk_load_failed");
 		}
 	}
 
@@ -205,7 +214,7 @@ final class Main extends PluginBase{
 		$this->jobWorld = $world;
 		$this->loader = new class implements ChunkLoader{};
 		$left = count($chunks);
-		$sender->sendMessage("Готую чанки: $left");
+		$sender->sendMessage($this->tr($sender, "messages.preparing_chunks", ["count" => $left]));
 
 		foreach($chunks as [$cx, $cz]){
 			$this->chunks[World::chunkHash($cx, $cz)] = true;
@@ -220,16 +229,16 @@ final class Main extends PluginBase{
 						$this->release();
 						if($e !== null){
 							$this->getLogger()->logException($e);
-							$sender->sendMessage("§cПомилка: {$e->getMessage()}");
+							$sender->sendMessage("§c" . $this->tr($sender, "messages.build_error", ["error" => $e->getMessage()]));
 						}else{
-							$sender->sendMessage("§aГотово!");
+							$sender->sendMessage("§a" . $this->tr($sender, "messages.build_done"));
 						}
 					}), 1);
 				},
 				function() use ($id, $sender) : void{
 					if($this->busy && $id === $this->jobId){
 						$this->release();
-						$sender->sendMessage("§cНе вдалося згенерувати чанки");
+						$sender->sendMessage("§c" . $this->tr($sender, "messages.chunk_generation_failed"));
 					}
 				}
 			);
@@ -248,5 +257,10 @@ final class Main extends PluginBase{
 		$this->jobWorld = null;
 		$this->job = null;
 		$this->busy = false;
+	}
+
+	/** @param array<string, scalar> $args */
+	private function tr(CommandSender $sender, string $key, array $args = []) : string{
+		return $this->translator->translateFor($sender, $key, $args);
 	}
 }
