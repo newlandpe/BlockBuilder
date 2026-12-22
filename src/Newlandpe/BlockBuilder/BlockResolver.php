@@ -16,6 +16,7 @@ use pocketmine\block\utils\DyeColor;
 use pocketmine\block\utils\SignText;
 use pocketmine\block\utils\SlabType;
 use pocketmine\block\VanillaBlocks;
+use pocketmine\block\utils\Ageable;
 use pocketmine\item\StringToItemParser;
 use pocketmine\math\Axis;
 use pocketmine\math\Facing;
@@ -56,6 +57,9 @@ final class BlockResolver{
 	private function byName(string $name) : ?Block{
 		if($name === "air"){
 			return VanillaBlocks::AIR();
+		}
+		if($name === "wheat"){
+			return VanillaBlocks::WHEAT();
 		}
 		//Sign items only create standing signs, so resolve wall signs directly.
 		if(str_ends_with($name, "_wall_sign")){
@@ -106,6 +110,11 @@ final class BlockResolver{
 				$block->setHanging($bool());
 			}elseif($key === "persistent" && $block instanceof Leaves){
 				$block->setNoDecay($bool());
+			}elseif($key === "age" && $block instanceof Ageable){
+				if(!is_int($value)){
+					throw new PlanException("validation.allowed_values", ["path" => $path, "values" => "0.." . $block->getMaxAge()]);
+				}
+				$block->setAge($value);
 			}elseif($key === "text" && $block instanceof BaseSign){
 				if(!is_array($value) || count($value) > 4 || array_filter($value, fn($l) => !is_string($l) || str_contains($l, "\n")) !== []){
 					throw new PlanException("validation.sign_text", ["path" => $path]);
