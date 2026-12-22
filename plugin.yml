@@ -1,0 +1,17 @@
+name: BlockBuilder
+version: 1.0.0
+main: ChernegaSergiy\BlockBuilder\Main
+src-namespace-prefix: ChernegaSergiy\BlockBuilder
+api: 5.0.0
+author: ChernegaSergiy
+description: Builds structures from JSON files
+
+commands:
+  bb:
+    description: Build structures from JSON
+    usage: "/bb <list|check|build|here|undo|cancel> [file] [x y z] [world]"
+    permission: blockbuilder.command
+
+permissions:
+  blockbuilder.command:
+    default: op
