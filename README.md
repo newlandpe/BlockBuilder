@@ -7,7 +7,7 @@ An Axolotl-PM (API 5) plugin that builds structures from JSON. Tested on Axolotl
 ## Installation
 Place `BlockBuilder.phar` in `plugins/`, start the server, and put JSON files in
 `plugin_data/BlockBuilder/builds/`. GitHub Actions builds the PHAR
-(`newlandpe/pmmp-phar-action`); releases are published for `v*` tags.
+(`newlandpe/pmmp-phar-action`).
 
 ## Commands (OP only)
 | Command | Action |
