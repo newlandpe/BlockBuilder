@@ -1,10 +1,10 @@
-# Скільки блоків ставити за один тік (20 тіків = 1 секунда)
+# Number of blocks to place per tick (20 ticks = 1 second)
 blocks-per-tick: 4000
-# Найбільша кількість позицій в одній споруді
+# Maximum number of positions in one structure
 max-blocks: 2000000
-# Найбільший розмір JSON-файлу в байтах
+# Maximum JSON file size in bytes
 max-file-size: 8388608
-# Заміни для назв, яких немає в PocketMine-MP: "назва з JSON": "назва для сервера"
+# Aliases for names not recognized by PocketMine-MP: "name in JSON": "server name"
 aliases:
   lodestone: chiseled_stone_bricks
   dirt_path: grass_path
