@@ -62,13 +62,6 @@ These views show a structure built from a JSON plan with BlockBuilder.
   <img src="assets/renders/newland-spawn-isometric.png" alt="Isometric render of the NewLand spawn" width="49%">
 </p>
 
-### Medieval lobby
-
-<p align="center">
-  <img src="assets/renders/medieval-lobby-front-day.png" alt="Daytime front render of the medieval lobby" width="49%">
-  <img src="assets/renders/medieval-lobby-side-day.png" alt="Daytime side render of the medieval lobby" width="49%">
-</p>
-
 ## Contributing
 
 Contributions are welcome and appreciated! Here's how you can contribute:
