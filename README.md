@@ -2,53 +2,53 @@
 
 [![Build](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml)
 
-Плагін для Axolotl-PM (API 5), який будує споруди з JSON. Перевірено на Axolotl-PM 5.53.0.
+An Axolotl-PM (API 5) plugin that builds structures from JSON. Tested on Axolotl-PM 5.53.0.
 
-## Встановлення
-Покладіть `BlockBuilder.phar` у `plugins/`, запустіть сервер, а JSON-файли покладіть у
-`plugin_data/BlockBuilder/builds/`. PHAR збирає GitHub Actions
-(`newlandpe/pmmp-phar-action`), релізи публікуються за тегами `v*`.
+## Installation
+Place `BlockBuilder.phar` in `plugins/`, start the server, and put JSON files in
+`plugin_data/BlockBuilder/builds/`. GitHub Actions builds the PHAR
+(`newlandpe/pmmp-phar-action`); releases are published for `v*` tags.
 
-## Команди (лише OP)
-| Команда | Дія |
+## Commands (OP only)
+| Command | Action |
 |---|---|
-| `/bb list` | список файлів |
-| `/bb check <файл>` | перевірити без будівництва |
-| `/bb build <файл> [x y z [світ]]` | побудувати (без координат береться `origin`) |
-| `/bb here <файл>` | `origin` = блок під ногами гравця |
-| `/bb cancel` | зупинити |
-| `/bb undo` | скасувати останнє будівництво |
+| `/bb list` | List files |
+| `/bb check <file>` | Validate without building |
+| `/bb build <file> [x y z [world]]` | Build (uses `origin` when coordinates are omitted) |
+| `/bb here <file>` | Set `origin` to the block under the player |
+| `/bb cancel` | Cancel the build |
+| `/bb undo` | Undo the last build |
 
-`undo` зберігається в пам'яті до перезапуску; вміст контейнерів не відновлюється.
+Undo data is kept in memory until restart; container contents are not restored.
 
-## Контракт JSON
+## JSON format
     { "origin": [0, 64, 0], "ops": [ ... ] }
 
-`origin` необов'язковий (типово `[0, 64, 0]`). Координати в операціях відносні до нього, цілі.
-Операції виконуються по порядку, пізніші перезаписують попередні. `air` очищує.
+`origin` is optional (defaults to `[0, 64, 0]`). Operation coordinates are integers relative to it.
+Operations run in order; later ones overwrite earlier ones. `air` clears blocks.
 
-| op | поля | результат |
+| Operation | Fields | Result |
 |---|---|---|
-| `box` | `b`, `from`, `to` | заповнений паралелепіпед, межі включно |
-| `walls` | `b`, `from`, `to` | чотири бічні стіни |
-| `set` | `b`, `at: [[x,y,z], ...]` | окремі блоки |
-| `gable` | `b`, `from`, `to`, `axis` | фронтон: кожен шар вужчий на 1 з обох боків |
-| `roof` | `b` (гребінь), `stairs`, `from`, `to`, `axis` | двосхилий дах |
+| `box` | `b`, `from`, `to` | Filled cuboid, inclusive bounds |
+| `walls` | `b`, `from`, `to` | Four side walls |
+| `set` | `b`, `at: [[x,y,z], ...]` | Individual blocks |
+| `gable` | `b`, `from`, `to`, `axis` | Gable: each layer is one block narrower on both sides |
+| `roof` | `b` (ridge), `stairs`, `from`, `to`, `axis` | Gabled roof |
 
-`axis` (`x` або `z`, типово `z`) - напрямок гребеня даху.
+`axis` (`x` or `z`, defaults to `z`) is the direction of the roof ridge.
 
-### meta (необов'язковий об'єкт)
-| ключ | значення |
+### `meta` (optional object)
+| Key | Values |
 |---|---|
 | `facing` | north, south, east, west, up, down |
-| `half` | двері: lower, upper; сходи й люки: bottom, top |
+| `half` | Doors: lower, upper; stairs and trapdoors: bottom, top |
 | `open` | true, false |
-| `type` | плити: bottom, top, double |
-| `axis` | колоди: x, y, z |
-| `hanging` | ліхтарі: true, false |
-| `persistent` | листя: true, false |
-| `text` | таблички: до 4 рядків |
+| `type` | Slabs: bottom, top, double |
+| `axis` | Logs: x, y, z |
+| `hanging` | Lanterns: true, false |
+| `persistent` | Leaves: true, false |
+| `text` | Signs: up to 4 lines |
 
-Назви блоків - ті, що розуміє сервер (як у `/give`), з префіксом `minecraft:` або без.
-Додаткові заміни задаються в `config.yml` → `aliases`. Невідомий блок чи хибне значення
-зупиняє будівництво ще до першої зміни світу; непідтримуваний ключ meta дає попередження.
+Block names must be recognized by the server (as in `/give`), with or without the `minecraft:` prefix.
+Additional aliases can be configured in `config.yml` → `aliases`. An unknown block or invalid value
+stops the build before any world changes are made; an unsupported `meta` key produces a warning.
