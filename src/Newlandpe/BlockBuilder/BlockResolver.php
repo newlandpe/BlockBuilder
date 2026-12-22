@@ -64,11 +64,11 @@ final class BlockResolver{
 			$pot = VanillaBlocks::FLOWER_POT();
 			return $plant !== null && $pot->canAddPlant($plant) ? $pot->setPlant($plant) : null;
 		}
-		//Colored blocks whose PocketMine names differ from their Java names.
-		if(preg_match('/^(\w+?)_(wall_banner|terracotta)$/', $name, $m) === 1){
+		//Wall banners share the banner parser names; facing metadata places them on walls.
+		if(preg_match('/^(\w+)_wall_banner$/', $name, $m) === 1){
 			foreach(DyeColor::cases() as $color){
 				if(strtolower($color->name) === $m[1]){
-					return ($m[2] === "wall_banner" ? VanillaBlocks::WALL_BANNER() : VanillaBlocks::STAINED_CLAY())->setColor($color);
+					return VanillaBlocks::WALL_BANNER()->setColor($color);
 				}
 			}
 		}
