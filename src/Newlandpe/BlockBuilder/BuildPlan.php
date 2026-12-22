@@ -122,6 +122,10 @@ final class BuildPlan{
 	/** @return int[] */
 	public function getMax() : array{ return $this->max; }
 	public function getVolume() : int{ return $this->volume; }
+	public function getBoundingVolume() : int{
+		$dimensions = array_map(fn(int $min, int $max) => $max - $min + 1, $this->min, $this->max);
+		return (int) min((float) $dimensions[0] * $dimensions[1] * $dimensions[2], self::LIMIT);
+	}
 
 	/**
 	 * Relative block positions in operation order.

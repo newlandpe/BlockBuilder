@@ -8,6 +8,7 @@ use pocketmine\block\Block;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\block\Wall;
 use pocketmine\block\utils\HorizontalConnectable;
+use pocketmine\block\VanillaBlocks;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
@@ -102,7 +103,11 @@ final class Main extends PluginBase{
 
 		$this->reloadConfig();
 		$resolver = new BlockResolver((array) $this->getConfig()->get("aliases", []));
-		$plan = BuildPlan::fromJson((string) file_get_contents($file), $resolver, (int) $this->getConfig()->get("max-blocks", 2000000));
+		$maxBlocks = (int) $this->getConfig()->get("max-blocks", 2000000);
+		$plan = BuildPlan::fromJson((string) file_get_contents($file), $resolver, $maxBlocks);
+		if($plan->getBoundingVolume() > $maxBlocks){
+			throw new PlanException("validation.block_limit", ["path" => "bounding area", "max" => $maxBlocks]);
+		}
 		foreach($resolver->getWarnings() as [$key, $args]){
 			$sender->sendMessage($this->tr($sender, $key, $args));
 		}
@@ -151,6 +156,17 @@ final class Main extends PluginBase{
 
 		$this->undo = ["world" => $world->getFolderName(), "blocks" => []];
 		$this->prepare($sender, $world, $chunks, function() use ($world, $plan, $origin) : \Generator{
+			[$minX, $minY, $minZ] = $plan->getMin();
+			[$maxX, $maxY, $maxZ] = $plan->getMax();
+			$air = VanillaBlocks::AIR();
+			for($y = $minY; $y <= $maxY; ++$y){
+				for($x = $minX; $x <= $maxX; ++$x){
+					for($z = $minZ; $z <= $maxZ; ++$z){
+						$this->place($world, $x + $origin[0], $y + $origin[1], $z + $origin[2], $air);
+						yield;
+					}
+				}
+			}
 			foreach($plan->blocks() as [$x, $y, $z, $block]){
 				$this->place($world, $x + $origin[0], $y + $origin[1], $z + $origin[2], $block);
 				yield;
