@@ -1,7 +1,6 @@
 name: BlockBuilder
 version: 1.0.0
 main: ChernegaSergiy\BlockBuilder\Main
-src-namespace-prefix: ChernegaSergiy\BlockBuilder
 api: 5.0.0
 author: ChernegaSergiy
 description: Builds structures from JSON files
