@@ -57,7 +57,7 @@ final class BlockResolver{
 	private function byName(string $name) : ?Block{
 		$parser = StringToItemParser::getInstance();
 		if(str_ends_with($name, "_wall_banner")){
-			$standingBannerName = substr($name, 0, -strlen("_wall_banner")) . "_banner";
+			$standingBannerName = substr_replace($name, "_banner", -strlen("_wall_banner"));
 			$standingBanner = $parser->parse($standingBannerName)?->getBlock();
 			if($standingBanner instanceof BaseBanner){
 				return VanillaBlocks::WALL_BANNER()->setColor($standingBanner->getColor());
