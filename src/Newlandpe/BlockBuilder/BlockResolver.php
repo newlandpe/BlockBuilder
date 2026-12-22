@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Newlandpe\BlockBuilder;
 
+use pocketmine\block\BaseBanner;
 use pocketmine\block\BaseSign;
 use pocketmine\block\Block;
 use pocketmine\block\Door;
@@ -12,7 +13,6 @@ use pocketmine\block\Leaves;
 use pocketmine\block\Slab;
 use pocketmine\block\Stair;
 use pocketmine\block\Trapdoor;
-use pocketmine\block\utils\DyeColor;
 use pocketmine\block\utils\SignText;
 use pocketmine\block\utils\SlabType;
 use pocketmine\block\VanillaBlocks;
@@ -55,17 +55,17 @@ final class BlockResolver{
 	}
 
 	private function byName(string $name) : ?Block{
-		// Wall banners have a distinct block type and aren't registered by name in the parser.
-		if(preg_match('/^(\w+)_wall_banner$/', $name, $m) === 1){
-			foreach(DyeColor::cases() as $color){
-				if(strtolower($color->name) === $m[1]){
-					return VanillaBlocks::WALL_BANNER()->setColor($color);
-				}
+		$parser = StringToItemParser::getInstance();
+		if(str_ends_with($name, "_wall_banner")){
+			$standingBannerName = substr($name, 0, -strlen("_wall_banner")) . "_banner";
+			$standingBanner = $parser->parse($standingBannerName)?->getBlock();
+			if($standingBanner instanceof BaseBanner){
+				return VanillaBlocks::WALL_BANNER()->setColor($standingBanner->getColor());
 			}
 			return null;
 		}
 
-		$block = StringToItemParser::getInstance()->parse($name)?->getBlock();
+		$block = $parser->parse($name)?->getBlock();
 		if($block !== null && $block->getTypeId() !== VanillaBlocks::AIR()->getTypeId()){
 			return $block;
 		}
