@@ -53,6 +53,15 @@ Block names must be recognized by the server (as in `/give`), with or without th
 Additional aliases can be configured in `config.yml` → `aliases`. An unknown block or invalid value
 stops the build before any world changes are made; an unsupported `meta` key produces a warning.
 
+## Example renders
+
+These views show a structure built from a JSON plan with BlockBuilder.
+
+<p align="center">
+  <img src="assets/renders/newland-spawn-front.png" alt="Front render of the NewLand spawn" width="49%">
+  <img src="assets/renders/newland-spawn-isometric.png" alt="Isometric render of the NewLand spawn" width="49%">
+</p>
+
 ## Contributing
 
 Contributions are welcome and appreciated! Here's how you can contribute:
