@@ -55,17 +55,6 @@ final class BlockResolver{
 	}
 
 	private function byName(string $name) : ?Block{
-		if($name === "air"){
-			return VanillaBlocks::AIR();
-		}
-		if($name === "wheat"){
-			return VanillaBlocks::WHEAT();
-		}
-		//Sign items only create standing signs, so resolve wall signs directly.
-		if(str_ends_with($name, "_wall_sign")){
-			$method = strtoupper($name);
-			return is_callable([VanillaBlocks::class, $method]) && preg_match('/^\w+$/', $name) === 1 ? VanillaBlocks::$method() : null;
-		}
 		$block = StringToItemParser::getInstance()->parse($name)?->getBlock();
 		if($block !== null && $block->getTypeId() !== VanillaBlocks::AIR()->getTypeId()){
 			return $block;
