@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\BlockBuilder;
+namespace Newlandpe\BlockBuilder;
 
 final class PlanException extends \RuntimeException{}

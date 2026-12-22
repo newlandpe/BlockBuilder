@@ -1,6 +1,6 @@
 name: BlockBuilder
 version: 1.0.0
-main: ChernegaSergiy\BlockBuilder\Main
+main: Newlandpe\BlockBuilder\Main
 api: 5.0.0
 author: ChernegaSergiy
 description: Builds structures from JSON files

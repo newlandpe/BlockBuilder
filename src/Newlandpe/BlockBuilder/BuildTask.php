@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\BlockBuilder;
+namespace Newlandpe\BlockBuilder;
 
 use pocketmine\scheduler\Task;
 
