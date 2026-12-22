@@ -9,38 +9,38 @@ messages:
   file_valid: "File is valid; up to %count% positions"
   here_player_only: "/bb here is only available in-game"
   preparing_chunks: "Preparing chunks: %count%"
-  build_error: "Error: %error%"
-  build_done: "Done!"
-  chunk_generation_failed: "Failed to generate chunks"
+  build_error: "§cError: %error%"
+  build_done: "§aDone!"
+  chunk_generation_failed: "§cFailed to generate chunks"
 errors:
-  filename: "Specify only a file name from the builds directory"
-  file_missing: "File %file% was not found"
-  file_too_large: "File is too large (see max-file-size)"
-  coordinates_integer: "Coordinates must be integers"
-  world_not_loaded: "World %world% is not loaded"
-  no_loaded_world: "No loaded world"
-  world_height: "The structure is outside the world height (y from %min% to %max%)"
-  too_many_chunks: "The structure covers more than 4096 chunks"
-  nothing_to_undo: "Nothing to undo"
-  already_building: "A build is already in progress (/bb cancel)"
-  chunk_load_failed: "Failed to load chunk"
+  filename: "§cSpecify only a file name from the builds directory"
+  file_missing: "§cFile %file% was not found"
+  file_too_large: "§cFile is too large (see max-file-size)"
+  coordinates_integer: "§cCoordinates must be integers"
+  world_not_loaded: "§cWorld %world% is not loaded"
+  no_loaded_world: "§cNo loaded world"
+  world_height: "§cThe structure is outside the world height (y from %min% to %max%)"
+  too_many_chunks: "§cThe structure covers more than 4096 chunks"
+  nothing_to_undo: "§cNothing to undo"
+  already_building: "§cA build is already in progress (/bb cancel)"
+  chunk_load_failed: "§cFailed to load chunk"
 validation:
-  invalid_json: "Invalid JSON: %reason%"
-  root_invalid: 'Expected an object with a non-empty "ops" array'
-  block_limit: "%path%: structure exceeds the limit of %max% blocks"
-  point_shape: "%path%: expected [x, y, z]"
-  coordinates_range: "%path%: coordinates must be integers within world bounds"
-  operation_fields: '%path%: string fields "op" and "b" are required'
-  unknown_operation: '%path%.op: unknown operation "%operation%"'
-  meta_object: "%path%.meta: expected an object"
-  points_array: "%path%.at: expected an array of points"
-  axis_values: "%path%.axis: allowed values are x, z"
-  stairs_block: "%path%.stairs: a stair block name is required"
-  unknown_block: '%path%: unknown block "%name%"'
-  boolean_value: "%path%: expected true or false"
-  allowed_values: "%path%: allowed values are %values%"
-  sign_text: "%path%: expected an array of up to 4 strings"
-  invalid_value: "%path%: %reason%"
+  invalid_json: "§cInvalid JSON: %reason%"
+  root_invalid: '§cExpected an object with a non-empty "ops" array'
+  block_limit: "§c%path%: structure exceeds the limit of %max% blocks"
+  point_shape: "§c%path%: expected [x, y, z]"
+  coordinates_range: "§c%path%: coordinates must be integers within world bounds"
+  operation_fields: '§c%path%: string fields "op" and "b" are required'
+  unknown_operation: '§c%path%.op: unknown operation "%operation%"'
+  meta_object: "§c%path%.meta: expected an object"
+  points_array: "§c%path%.at: expected an array of points"
+  axis_values: "§c%path%.axis: allowed values are x, z"
+  stairs_block: "§c%path%.stairs: a stair block name is required"
+  unknown_block: '§c%path%: unknown block "%name%"'
+  boolean_value: "§c%path%: expected true or false"
+  allowed_values: "§c%path%: allowed values are %values%"
+  sign_text: "§c%path%: expected an array of up to 4 strings"
+  invalid_value: "§c%path%: %reason%"
 warnings:
-  alias_replaced: "%name% was replaced with %alias%"
-  unsupported_meta: '%block%: property "%key%" is not supported'
+  alias_replaced: "§e%name% was replaced with %alias%"
+  unsupported_meta: '§e%block%: property "%key%" is not supported'

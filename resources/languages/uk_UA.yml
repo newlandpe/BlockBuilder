@@ -9,38 +9,38 @@ messages:
   file_valid: "Файл коректний, позицій: до %count%"
   here_player_only: "/bb here доступна лише в грі"
   preparing_chunks: "Готую чанки: %count%"
-  build_error: "Помилка: %error%"
-  build_done: "Готово!"
-  chunk_generation_failed: "Не вдалося згенерувати чанки"
+  build_error: "§cПомилка: %error%"
+  build_done: "§aГотово!"
+  chunk_generation_failed: "§cНе вдалося згенерувати чанки"
 errors:
-  filename: "Вкажіть лише назву файлу з теки builds"
-  file_missing: "Файл %file% не знайдено"
-  file_too_large: "Файл завеликий (див. max-file-size)"
-  coordinates_integer: "Координати мають бути цілими числами"
-  world_not_loaded: "Світ %world% не завантажений"
-  no_loaded_world: "Немає завантаженого світу"
-  world_height: "Споруда виходить за висоту світу (y від %min% до %max%)"
-  too_many_chunks: "Споруда займає понад 4096 чанків"
-  nothing_to_undo: "Нічого скасовувати"
-  already_building: "Уже триває будівництво (/bb cancel)"
-  chunk_load_failed: "Не вдалося завантажити чанк"
+  filename: "§cВкажіть лише назву файлу з теки builds"
+  file_missing: "§cФайл %file% не знайдено"
+  file_too_large: "§cФайл завеликий (див. max-file-size)"
+  coordinates_integer: "§cКоординати мають бути цілими числами"
+  world_not_loaded: "§cСвіт %world% не завантажений"
+  no_loaded_world: "§cНемає завантаженого світу"
+  world_height: "§cСпоруда виходить за висоту світу (y від %min% до %max%)"
+  too_many_chunks: "§cСпоруда займає понад 4096 чанків"
+  nothing_to_undo: "§cНічого скасовувати"
+  already_building: "§cУже триває будівництво (/bb cancel)"
+  chunk_load_failed: "§cНе вдалося завантажити чанк"
 validation:
-  invalid_json: "Некоректний JSON: %reason%"
-  root_invalid: 'Потрібен об’єкт із непорожнім масивом "ops"'
-  block_limit: "%path%: споруда перевищує ліміт у %max% блоків"
-  point_shape: "%path%: очікується [x, y, z]"
-  coordinates_range: "%path%: координати мають бути цілими числами в межах світу"
-  operation_fields: '%path%: потрібні рядки "op" та "b"'
-  unknown_operation: '%path%.op: невідома операція "%operation%"'
-  meta_object: "%path%.meta: очікується об’єкт"
-  points_array: "%path%.at: очікується масив точок"
-  axis_values: "%path%.axis: дозволені значення: x, z"
-  stairs_block: "%path%.stairs: потрібна назва блока сходів"
-  unknown_block: '%path%: невідомий блок "%name%"'
-  boolean_value: "%path%: очікується true або false"
-  allowed_values: "%path%: дозволені значення: %values%"
-  sign_text: "%path%: очікується масив до 4 рядків"
-  invalid_value: "%path%: %reason%"
+  invalid_json: "§cНекоректний JSON: %reason%"
+  root_invalid: '§cПотрібен об’єкт із непорожнім масивом "ops"'
+  block_limit: "§c%path%: споруда перевищує ліміт у %max% блоків"
+  point_shape: "§c%path%: очікується [x, y, z]"
+  coordinates_range: "§c%path%: координати мають бути цілими числами в межах світу"
+  operation_fields: '§c%path%: потрібні рядки "op" та "b"'
+  unknown_operation: '§c%path%.op: невідома операція "%operation%"'
+  meta_object: "§c%path%.meta: очікується об’єкт"
+  points_array: "§c%path%.at: очікується масив точок"
+  axis_values: "§c%path%.axis: дозволені значення: x, z"
+  stairs_block: "§c%path%.stairs: потрібна назва блока сходів"
+  unknown_block: '§c%path%: невідомий блок "%name%"'
+  boolean_value: "§c%path%: очікується true або false"
+  allowed_values: "§c%path%: дозволені значення: %values%"
+  sign_text: "§c%path%: очікується масив до 4 рядків"
+  invalid_value: "§c%path%: %reason%"
 warnings:
-  alias_replaced: "%name% замінено на %alias%"
-  unsupported_meta: '%block%: властивість "%key%" не підтримується'
+  alias_replaced: "§e%name% замінено на %alias%"
+  unsupported_meta: '§e%block%: властивість "%key%" не підтримується'

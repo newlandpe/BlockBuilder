@@ -76,7 +76,7 @@ final class Main extends PluginBase{
 					return false;
 			}
 		}catch(PlanException $e){
-			$sender->sendMessage("§c" . $this->tr($sender, $e->getKey(), $e->getArgs()));
+			$sender->sendMessage($this->tr($sender, $e->getKey(), $e->getArgs()));
 			return true;
 		}
 	}
@@ -102,7 +102,7 @@ final class Main extends PluginBase{
 		$resolver = new BlockResolver((array) $this->getConfig()->get("aliases", []));
 		$plan = BuildPlan::fromJson((string) file_get_contents($file), $resolver, (int) $this->getConfig()->get("max-blocks", 2000000));
 		foreach($resolver->getWarnings() as [$key, $args]){
-			$sender->sendMessage("§e" . $this->tr($sender, $key, $args));
+			$sender->sendMessage($this->tr($sender, $key, $args));
 		}
 		if($action === "check"){
 			$sender->sendMessage($this->tr($sender, "messages.file_valid", ["count" => $plan->getVolume()]));
@@ -229,16 +229,16 @@ final class Main extends PluginBase{
 						$this->release();
 						if($e !== null){
 							$this->getLogger()->logException($e);
-							$sender->sendMessage("§c" . $this->tr($sender, "messages.build_error", ["error" => $e->getMessage()]));
+							$sender->sendMessage($this->tr($sender, "messages.build_error", ["error" => $e->getMessage()]));
 						}else{
-							$sender->sendMessage("§a" . $this->tr($sender, "messages.build_done"));
+							$sender->sendMessage($this->tr($sender, "messages.build_done"));
 						}
 					}), 1);
 				},
 				function() use ($id, $sender) : void{
 					if($this->busy && $id === $this->jobId){
 						$this->release();
-						$sender->sendMessage("§c" . $this->tr($sender, "messages.chunk_generation_failed"));
+						$sender->sendMessage($this->tr($sender, "messages.chunk_generation_failed"));
 					}
 				}
 			);
