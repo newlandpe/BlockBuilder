@@ -4,7 +4,8 @@
 
 ## Встановлення
 Покладіть `BlockBuilder.phar` у `plugins/`, запустіть сервер, а JSON-файли покладіть у
-`plugin_data/BlockBuilder/builds/`. Зібрати phar із коду: `php -d phar.readonly=0 make-phar.php`.
+`plugin_data/BlockBuilder/builds/`. PHAR збирає GitHub Actions
+(`newlandpe/pmmp-phar-action`), релізи публікуються за тегами `v*`.
 
 ## Команди (лише OP)
 | Команда | Дія |
