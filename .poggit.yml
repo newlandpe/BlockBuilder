@@ -8,3 +8,4 @@ projects:
       - src: newlandpe/libLanguage/libLanguage
         version: ^0.2
         ref: main
+...
