@@ -16,6 +16,7 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\TaskHandler;
 use pocketmine\world\ChunkLoader;
 use pocketmine\world\World;
+use Newlandpe\BlockBuilder\i18n\PrefixedTranslator;
 use Newlandpe\Language\PluginTranslator;
 use Newlandpe\Language\TranslatorInterface;
 use Symfony\Component\Filesystem\Path;
@@ -36,7 +37,7 @@ final class Main extends PluginBase{
 		$this->saveDefaultConfig();
 		$this->saveResource("languages/en_US.yml");
 		$this->saveResource("languages/uk_UA.yml");
-		$this->translator = PluginTranslator::fromDirectory($this, $this->getDataFolder() . "languages", null, "en_US");
+		$this->translator = new PrefixedTranslator(PluginTranslator::fromDirectory($this, $this->getDataFolder() . "languages", null, "en_US"));
 		$command = $this->getCommand("bb");
 		$command?->setDescription($this->translator->translate("en_US", "commands.description"));
 		$command?->setUsage($this->translator->translate("en_US", "commands.usage"));
