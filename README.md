@@ -12,12 +12,12 @@ Place `BlockBuilder.phar` in `plugins/`, start the server, and put JSON files in
 ## Commands (OP only)
 | Command | Action |
 |---|---|
-| `/bb list` | List files |
-| `/bb check <file>` | Validate without building |
-| `/bb build <file> [x y z [world]]` | Build (uses `origin` when coordinates are omitted) |
-| `/bb here <file>` | Set `origin` to the block under the player |
-| `/bb cancel` | Cancel the build |
-| `/bb undo` | Undo the last build |
+| `/bb list` | List files. |
+| `/bb check <file>` | Validate without building. |
+| `/bb build <file> [x y z [world]]` | Build (uses `origin` when coordinates are omitted). |
+| `/bb here <file>` | Set `origin` to the block under the player. |
+| `/bb cancel` | Cancel the build. |
+| `/bb undo` | Undo the last build. |
 
 Undo data is kept in memory until restart; container contents are not restored.
 
