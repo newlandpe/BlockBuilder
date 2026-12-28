@@ -6,6 +6,5 @@ projects:
     path: ""
     libs:
       - src: newlandpe/libLanguage/libLanguage
-        version: ^0.2
-        ref: main
+        version: ^0.3.0
 ...
