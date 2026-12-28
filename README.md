@@ -4,6 +4,15 @@
 
 An Axolotl-PM (API 5) plugin that builds structures from JSON. Tested on Axolotl-PM 5.53.0.
 
+## Features
+
+- **JSON Structure Plans:** Build structures from declarative JSON files using `box`, `walls`, `set`, `gable`, and `roof` operations with optional block metadata.
+- **Pre-Build Validation:** Validate JSON syntax, block names, coordinates, world bounds, and size limits with `/bb check` before any world changes are made.
+- **Throttled Building:** Populate required chunks and place blocks across server ticks at a configurable `blocks-per-tick` rate, with support for `/bb cancel`.
+- **Undo Support:** Revert the most recent build in memory with `/bb undo`.
+- **Block Aliases:** Map custom block names in `config.yml` alongside built-in handling for potted plants and wall banners.
+- **Localization:** Includes English and Ukrainian translations powered by `libLanguage`.
+
 ## Installation
 Place `BlockBuilder.phar` in `plugins/`, start the server, and put JSON files in
 `plugin_data/BlockBuilder/builds/`. GitHub Actions builds the PHAR
