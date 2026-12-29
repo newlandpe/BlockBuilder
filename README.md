@@ -1,6 +1,4 @@
-# <img src=".github/logo.png" align="right" width="128" alt="BlockBuilder logo">BlockBuilder
-
-[![Build](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml)
+# <img src=".github/logo.png" align="right" width="128" alt="BlockBuilder logo">BlockBuilder [![Build](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml)
 
 An Axolotl-PM (API 5) plugin that builds structures from JSON. Tested on Axolotl-PM 5.53.0.
 
