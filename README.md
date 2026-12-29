@@ -1,3 +1,5 @@
+<img src=".github/logo.png" align="right" width="128" alt="BlockBuilder logo">
+
 # BlockBuilder
 
 [![Build](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/BlockBuilder/actions/workflows/build.yml)
